@@ -13,7 +13,13 @@ int main()
         exit(EXIT_FAILURE);
     }
 
-    struct sockaddr_in server_address;
+    int opt = 1;
+    if (setsockopt(server_socket_fd, SOL_SOCKET, SO_REUSEADDR, &opt, sizeof(opt)) < 0) {
+        perror("setsockopt failed");
+        exit(EXIT_FAILURE);
+    }
+
+    struct sockaddr_in server_address{};
     server_address.sin_family = AF_INET;
     server_address.sin_addr.s_addr = INADDR_ANY;
     server_address.sin_port = htons(8080);
@@ -39,12 +45,12 @@ int main()
     }
 
     // read and write
-    std::string message = "Hello from Server.";
+    const char* message = "Hello from Server.";
     char buf[1024] = {0};
     read(new_socket, buf, sizeof(buf) - 1);
     std::cout << "Client says: " << buf << std::endl;
-    send(new_socket, &message, message.length(), 0);
-    std::cout << "Greeted client." ;
+    send(new_socket, message, strlen(message), 0);
+    std::cout << "Greeted client." << std::endl;
     close(new_socket);
     close(server_socket_fd);
     return 0;
